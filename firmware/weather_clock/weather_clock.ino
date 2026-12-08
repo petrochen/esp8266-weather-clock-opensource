@@ -31,6 +31,7 @@
 
 #include "config.h"
 #include "globals.h"
+#include "oled_address.h"
 #include "settings.h"
 
 // ============ Global variable definitions ============
@@ -256,19 +257,16 @@ void setup() {
   // Initialize I2C
   Wire.begin(I2C_SDA, I2C_SCL);
 
-  // Initialize OLED display
-  Serial.print("Initializing OLED at 0x");
-  Serial.println(OLED_ADDRESS, HEX);
+  const uint8_t oledAddress = probeOledAddress(Wire, OLED_ADDRESS);
+  if (oledAddress) Serial.printf("OLED address: 0x%02X\n", unsigned(oledAddress));
+  else Serial.println("No OLED address acknowledged");
 
-  if(!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDRESS)) {
-    Serial.println("OLED initialization FAILED!");
-    if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3D)) {
-      Serial.println("OLED not found at 0x3C or 0x3D!");
-    } else {
-      Serial.println("OLED found at 0x3D");
-    }
-  } else {
-    Serial.println("OLED initialized successfully!");
+  // Allocate the framebuffer even without a panel so the clock can run headless.
+  // Wire already uses the configured SDA/SCL pins.
+  if (!display.begin(SSD1306_SWITCHCAPVCC, oledAddress ? oledAddress : OLED_ADDRESS, true, false)) {
+    Serial.println("OLED framebuffer allocation failed");
+    ESP.restart();
+    return;
   }
 
   // Apply persisted orientation/brightness before the first rendered frame.

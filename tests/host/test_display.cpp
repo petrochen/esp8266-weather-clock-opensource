@@ -1,5 +1,6 @@
 #define HOST_DISPLAY_TEST
 #include "globals.h"
+#include "oled_address.h"
 #include <cassert>
 #include <iostream>
 #include <algorithm>
@@ -68,7 +69,25 @@ static void finishTransition(uint8_t expectedMode){
   assert(display.transfers==transfers+1 && !display.lastText.empty());
 }
 
+struct OledBusMock {
+  bool primary, secondary;
+  std::vector<uint8_t> probes;
+  void beginTransmission(uint8_t address) { probes.push_back(address); }
+  int endTransmission() const {
+    return (probes.back() == 0x3C ? primary : secondary) ? 0 : 2;
+  }
+};
+
 int main(){
+  for (bool primary : {false, true}) {
+    for (bool secondary : {false, true}) {
+      OledBusMock bus{primary, secondary, {}};
+      assert(probeOledAddress(bus, 0x3C) == (primary ? 0x3C : secondary ? 0x3D : 0));
+      assert(bus.probes == (primary ? std::vector<uint8_t>{0x3C} : std::vector<uint8_t>{0x3C, 0x3D}));
+    }
+  }
+  OledBusMock preferredSecondary{true, true, {}};
+  assert(probeOledAddress(preferredSecondary, 0x3D) == 0x3D);
   // EEPROM settings bypass the form validator. Every supported brightness,
   // including the legacy zero value, must send a nonzero contrast to the OLED.
   int previousContrast = 0;
