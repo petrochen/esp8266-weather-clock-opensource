@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.2-beta.1] - Planned
+
+### Changed
+
+- The update page shows the detected flash capacity, filesystem size, flash mode
+  and current CPU frequency.
+- Release packaging derives build information from the firmware artifacts, checks
+  the image CRC and enforces the release flash profile.
+
+### Fixed
+
+- At startup the clock checks which supported OLED address acknowledges on I2C.
+
+See the [beta test notes](docs/releases/v1.11.2-beta.1.md).
+
 ## [1.11.1] - 2026-11-18
 
 Settings, PIN and EEPROM layout are unchanged from 1.11.0. See the
