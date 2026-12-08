@@ -5,6 +5,7 @@
 
 #include "globals.h"
 #include <EEPROM.h>
+#include <flash_hal.h>
 #include <ESP8266mDNS.h>
 #include <ArduinoJson.h>
 #include "settings.h"
@@ -164,6 +165,8 @@ void ICACHE_FLASH_ATTR handleAPIStatus() {
     cardInfo["unit"] = externalCard.unit;
     cardInfo["remaining_seconds"] = (externalCard.ttl - uint32_t(millis() - externalCard.received)) / 1000;
   }
+  systemInfo["flash_bytes"] = ESP.getFlashChipRealSize();
+  systemInfo["fs_bytes"] = size_t(FS_end) - size_t(FS_start);
   systemInfo["uptime"] = millis() / 1000;
   systemInfo["free_heap"] = ESP.getFreeHeap();
   systemInfo["max_free_block"] = ESP.getMaxFreeBlockSize();

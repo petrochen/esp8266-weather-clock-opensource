@@ -316,6 +316,11 @@ with sync_playwright() as p:
     assert ('POST', '/api/eeprom-clear') not in calls
 
     open_page('/update')
+    assert page.locator('#flash-layout').inner_text() == '—'  # Older status response
+    for flash, fs, expected in [(4194304, 0, '4 MiB / 0 KiB FS'), (1048576, 65536, '1 MiB / 64 KiB FS')]:
+        api_status['system'].update(flash_bytes=flash, fs_bytes=fs)
+        open_page('/update')
+        page.locator('#flash-layout').filter(has_text=expected).wait_for()
     page.locator('#release-result').filter(has_text='Update · v1.12.0-beta.2').wait_for()
     assert not page.evaluate('isSecureContext')
     assert page.locator('#release-channel').input_value() == 'all'

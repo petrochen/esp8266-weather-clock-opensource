@@ -26,7 +26,7 @@ for (const literal of literals) {
 }
 for (const literal of ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'today', 'tomorrow', 'none found']) keys.add(literal);
 // Product names, identifiers and units are the same in every language.
-const untranslated = new Set(['Weather Clock', 'TJ-56-654', 'ESP8266', 'ESP-01S / ESP8266', 'DIO / 80MHz', '1MB / 64KB FS', 'Open-Meteo',
+const untranslated = new Set(['Weather Clock', 'TJ-56-654', 'ESP8266', 'ESP-01S / ESP8266', 'DIO / 80MHz', 'Open-Meteo',
   'PIN', 'OK', 'AM', 'PM', 'UTC', 'Bearer ', 'Update Success!', 'Update error:', 'Authorization', 'Content-Type', 'POST', 'GET', 'Portimão',
   'Cache-Control', 'Request failed', 'Accept', 'Expected a JSON object', 'Status JSON', 'km/h', 'm/s', 'mph', 'use strict']);
 for (const item of untranslated) keys.delete(item);
