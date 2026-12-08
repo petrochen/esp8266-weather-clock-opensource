@@ -6,6 +6,7 @@
 #include "globals.h"
 #include <EEPROM.h>
 #include <flash_hal.h>
+#include <user_interface.h>
 #include <ESP8266mDNS.h>
 #include <ArduinoJson.h>
 #include "settings.h"
@@ -24,24 +25,23 @@ void ICACHE_FLASH_ATTR serveWebUI() {
                 reinterpret_cast<const char*>(WEB_PAGE), sizeof(WEB_PAGE));
 }
 
-void ICACHE_FLASH_ATTR handleRoot() { serveWebUI(); }
-void ICACHE_FLASH_ATTR handleConfig() { serveWebUI(); }
-void ICACHE_FLASH_ATTR handleDebug() { serveWebUI(); }
+static void ICACHE_FLASH_ATTR redirectToDebug() {
+  server.sendHeader("Location", "/debug");
+  server.send(303);
+}
 
 void ICACHE_FLASH_ATTR handleTestNTP() {
   ntpRetry.reset();
   sendNTPRequestAsync();
 
-  server.sendHeader("Location", "/debug");
-  server.send(303);
+  redirectToDebug();
 }
 
 void ICACHE_FLASH_ATTR handleTestDisplay() {
   showNumber(8888, false);
   ipDisplayUntil = millis() + 3000UL;
 
-  server.sendHeader("Location", "/debug");
-  server.send(303);
+  redirectToDebug();
 }
 
 static bool ICACHE_FLASH_ATTR applySettings(JsonObjectConst values, bool& restart) {
@@ -166,6 +166,8 @@ void ICACHE_FLASH_ATTR handleAPIStatus() {
     cardInfo["remaining_seconds"] = (externalCard.ttl - uint32_t(millis() - externalCard.received)) / 1000;
   }
   systemInfo["flash_bytes"] = ESP.getFlashChipRealSize();
+  systemInfo["flash_mode"] = uint8_t(ESP.getFlashChipMode());
+  systemInfo["cpu_mhz"] = system_get_cpu_freq();
   systemInfo["fs_bytes"] = size_t(FS_end) - size_t(FS_start);
   systemInfo["uptime"] = millis() / 1000;
   systemInfo["free_heap"] = ESP.getFreeHeap();
@@ -379,14 +381,14 @@ void ICACHE_FLASH_ATTR handleI2CScan() {
 void ICACHE_FLASH_ATTR setupWebServer() {
   setupWebUpdate();
 
-  server.on("/", HTTP_GET, handleRoot);
-  server.on("/config", HTTP_GET, handleConfig);
+  server.on("/", HTTP_GET, serveWebUI);
+  server.on("/config", HTTP_GET, serveWebUI);
   server.on("/config", HTTP_POST, handleConfigSave);
   server.on("/maintenance/pin", HTTP_POST, handleShowMaintenancePIN);
   server.on("/api/maintenance/verify", HTTP_POST, []() {
     if (requireMaintenanceAuth()) server.send(200, "application/json", F("{\"status\":\"ok\"}"));
   });
-  server.on("/debug", HTTP_GET, handleDebug);
+  server.on("/debug", HTTP_GET, serveWebUI);
   server.on("/test-ntp", HTTP_GET, handleTestNTP);
   server.on("/test-display", HTTP_GET, handleTestDisplay);
   server.on("/api/time", HTTP_GET, handleAPITime);

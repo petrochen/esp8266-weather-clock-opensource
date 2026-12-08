@@ -112,7 +112,7 @@ is `--:--:--` and the numeric fields are zero. Treat sync state as authoritative
 | --- | --- |
 | `wifi` | `ssid`, `ip`, `rssi` (dBm), `hostname` |
 | `time` | `current` (local text), `timezone_offset` (base seconds), `ntp_synced`, `epoch` (UTC), `offset` (base plus current DST), `hour_format_24` |
-| `system` | `firmware_version`, `language` (web UI: 0 English, 1 Italian, 2 German, 3 French), `uptime` (seconds), `free_heap`, `max_free_block` (bytes), `flash_bytes` (physical flash capacity), `fs_bytes` (filesystem partition size in bytes, zero for FS:none), `heap_fragmentation` (percent), `chip_id` |
+| `system` | `firmware_version`, `language` (web UI: 0 English, 1 Italian, 2 German, 3 French), `uptime` (seconds), `free_heap`, `max_free_block` (bytes), `flash_bytes` (physical flash capacity), `flash_mode` (image header: 0 QIO, 1 QOUT, 2 DIO, 3 DOUT, 255 unknown), `cpu_mhz` (CPU frequency), `fs_bytes` (filesystem partition size in bytes, zero for FS:none), `heap_fragmentation` (percent), `chip_id` |
 | `display` | `night_active` (scheduled window, even while a PIN temporarily wakes the OLED) |
 | `weather` | `enabled`, `valid`, `stale`, `temperature` (°C), `code` (WMO), `windspeed` (km/h), `age_seconds`, `city`, `sunrise`, `sunset` |
 

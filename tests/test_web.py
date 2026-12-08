@@ -317,6 +317,11 @@ with sync_playwright() as p:
 
     open_page('/update')
     assert page.locator('#flash-layout').inner_text() == '—'  # Older status response
+    assert page.locator('#mode-cpu').inner_text() == '—'
+    for mode, cpu, expected_mode in [(2, 80, 'DIO / 80 MHz'), (3, 160, 'DOUT / 160 MHz'), (255, 80, '— / 80 MHz')]:
+        api_status['system'].update(flash_mode=mode, cpu_mhz=cpu)
+        open_page('/update')
+        assert page.locator('#mode-cpu').inner_text() == expected_mode
     for flash, fs, expected in [(4194304, 0, '4 MiB / 0 KiB FS'), (1048576, 65536, '1 MiB / 64 KiB FS')]:
         api_status['system'].update(flash_bytes=flash, fs_bytes=fs)
         open_page('/update')
