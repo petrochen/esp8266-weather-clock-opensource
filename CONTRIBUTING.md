@@ -186,6 +186,11 @@ The HTTP reset clears all settings; a full flash erase also removes them. See th
 3. Package the verified `.bin` with `tools/package_firmware.py`, an accurate revision
    identifier, `SHA256SUMS` and build information. For uncommitted sources use a
    `local-<source-digest>` identifier; do not label them as the base Git commit.
+   Keep the matching ELF and compile database from the same build. The packager reads the
+   startup version and flash header from the BIN, filesystem bounds from the ELF, and CPU
+   frequency from the core compile command. Arduino CLI generates these files in the build
+   directory. With PlatformIO, run `pio run -e esp01s -t compiledb` using the same settings
+   and pass `--compile-commands compile_commands.json`. Use `--elf PATH` for renamed BINs.
 4. Attach only the canonical `.bin`, `SHA256SUMS` and `BUILD_INFO.txt` to the
    release. Keep checksums limited to the files actually attached (excluding the
    checksum file itself). GitHub supplies source archives automatically.
