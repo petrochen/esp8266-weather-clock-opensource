@@ -7,8 +7,8 @@
     "sha256": "a1fa7fecbb1e44cab3b26af6851b097eead695d5fe758e3ca4232309435a58c4"
   },
   "beta": {
-    "version": "1.11.0-beta.4",
-    "size": 477664,
-    "sha256": "1f181f53380c07fcaf319a7cf49c9f3b06a251a62969c0817b013d666358bd51"
+    "version": "1.11.2-beta.1",
+    "size": 479056,
+    "sha256": "ca8884df76639ed1b711320ad712d1c9f4f5936f75a8537746c85b34e2fd6f2f"
   }
 }
