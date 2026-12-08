@@ -11,6 +11,30 @@ import struct
 from elftools.common.exceptions import ELFError
 from elftools.elf.elffile import ELFFile
 
+from prepare_update_channel import RELEASE_PROFILE, validate_release_flash
+
+
+def validate_image(binary):
+    # ESP8266 Arduino 3.1.2 elf2bin writes these words at the start of irom.
+    length_offset = 4096 + 16
+    if len(binary) < length_offset + 8 or binary[0] != 0xe9:
+        raise ValueError('Expected an uncompressed ESP8266 Arduino firmware BIN')
+    length, expected_crc = struct.unpack_from('<II', binary, length_offset)
+    if length != len(binary):
+        raise ValueError('ESP8266 image length mismatch')
+
+    # CRC-32/MPEG-2 over the entire image, with both patched words set to zero.
+    data = bytearray(binary)
+    struct.pack_into('<II', data, length_offset, 0, 0)
+    crc = 0xffffffff
+    for byte in data:
+        crc ^= byte << 24
+        for _ in range(8):
+            polynomial = 0x04c11db7 if crc & 0x80000000 else 0
+            crc = ((crc << 1) ^ polynomial) & 0xffffffff
+    if crc != expected_crc:
+        raise ValueError('ESP8266 image CRC mismatch')
+
 
 def filesystem_size(binary, elf_path):
     """Match the ESP8266 Arduino application segments before trusting its linker symbols."""
@@ -56,25 +80,25 @@ def cpu_mhz(database):
 
 
 def build_metadata(binary, elf, commands):
-    if len(binary) < 4120 or binary[0] != 0xe9 or struct.unpack_from('<I', binary, 4112)[0] != len(binary):
-        raise ValueError('Expected an uncompressed ESP8266 Arduino firmware BIN')
     versions = set(re.findall(rb'TJ-56-654 NTP Clock with OTA v([A-Za-z0-9][A-Za-z0-9._-]*)\x00', binary))
     if len(versions) != 1:
         raise ValueError('Expected one unambiguous Weather Clock startup version in the BIN')
     modes = {0: 'QIO', 1: 'QOUT', 2: 'DIO', 3: 'DOUT'}
     flash_kib = {0: 512, 1: 256, 2: 1024, 3: 2048, 4: 4096, 8: 8192, 9: 16384}.get(binary[3] >> 4)
-    if not flash_kib or binary[2] not in modes:
+    flash_mhz = {0: 40, 1: 26, 2: 20, 15: 80}.get(binary[3] & 0x0f)
+    if not flash_kib or not flash_mhz or binary[2] not in modes:
         raise ValueError('Unsupported ESP8266 flash header')
     fs = filesystem_size(binary, elf)
     if fs < 0 or fs > flash_kib * 1024 or fs % 1024:
         raise ValueError('Invalid filesystem bounds in ELF')
     flash = f'{flash_kib // 1024}MB' if flash_kib >= 1024 else f'{flash_kib}KB'
     target = f'ESP-01S, {flash} / {fs // 1024}KB filesystem, {modes[binary[2]]}, {cpu_mhz(commands)} MHz'
-    return versions.pop().decode('ascii'), target
+    return versions.pop().decode('ascii'), target, flash_mhz
 
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('binary', type=Path)
+parser.add_argument('--release', action='store_true', help='Require the published release channel hardware profile')
 parser.add_argument('--revision', required=True, help='Git commit or local-<source-digest> for unpublished changes')
 parser.add_argument('--output', type=Path, default=Path('build/artifacts'))
 parser.add_argument('--elf', type=Path, help='Matching application ELF (defaults to sibling .elf)')
@@ -85,7 +109,12 @@ if not re.fullmatch(r'[a-zA-Z0-9-]{7,64}', args.revision):
 elf = args.elf or args.binary.with_suffix('.elf')
 try:
     binary = args.binary.read_bytes()
-    version, profile = build_metadata(binary, elf, args.compile_commands or elf.with_name('compile_commands.json'))
+    validate_image(binary)
+    if args.release:
+        validate_release_flash(binary)
+    version, profile, flash_mhz = build_metadata(binary, elf, args.compile_commands or elf.with_name('compile_commands.json'))
+    if args.release and profile != RELEASE_PROFILE:
+        raise ValueError(f'Expected release target: {RELEASE_PROFILE}')
 except (OSError, ValueError, ELFError, struct.error, KeyError) as error:
     parser.error(str(error))
 revision = args.revision if args.revision.startswith('local-') else args.revision[:12]
@@ -95,5 +124,5 @@ target = args.output / name
 target.write_bytes(binary)
 digest = hashlib.sha256(binary).hexdigest()
 (args.output / 'SHA256SUMS').write_text(f'{digest}  {name}\n')
-(args.output / 'BUILD_INFO.txt').write_text(f'Firmware: {version}\nRevision: {args.revision}\nTarget: {profile}\nUse the .bin in the Firmware upload field. No filesystem image is needed.\n')
+(args.output / 'BUILD_INFO.txt').write_text(f'Firmware: {version}\nRevision: {args.revision}\nTarget: {profile}\nFlash frequency: {flash_mhz} MHz\nUse the .bin in the Firmware upload field. No filesystem image is needed.\n')
 print(target)

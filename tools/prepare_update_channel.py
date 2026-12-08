@@ -14,6 +14,7 @@ import urllib.request
 
 REPO = 'petrochen/esp8266-weather-clock-opensource'
 TARGET = 'esp01s-1m64-dio-80'
+RELEASE_PROFILE = 'ESP-01S, 1MB / 64KB filesystem, DIO, 80 MHz'
 VERSION = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.(0|[1-9]\d*))?')
 
 
@@ -34,6 +35,11 @@ def download(url, limit):
     return data
 
 
+def validate_release_flash(image):
+    if image[:1] != b'\xe9' or image[2:4] != b'\x02\x20':
+        raise ValueError('Expected an ESP8266 DIO / 1 MB / 40 MHz flash image')
+
+
 def prepare(release, checksums, image, output, revision=None, *, history_only=False):
     """Validate metadata/bytes first; only then write the image and catalog."""
     tag = release['tag_name']
@@ -48,8 +54,7 @@ def prepare(release, checksums, image, output, revision=None, *, history_only=Fa
     asset = next(asset for asset in release['assets'] if asset['name'] == name)
     if not 8 <= len(image) <= 479232 or len(image) != asset['size']:
         raise ValueError('Firmware size does not match the target/release')
-    if image[:1] != b'\xe9' or image[2:4] != b'\x02\x20':
-        raise ValueError('Expected an ESP8266 DIO / 1 MB / 40 MHz flash image')
+    validate_release_flash(image)
     if hashlib.sha256(image).hexdigest() != digest or asset.get('digest') != 'sha256:' + digest:
         raise ValueError('Firmware must match both SHA256SUMS and the GitHub asset digest')
     output = Path(output)
@@ -122,7 +127,7 @@ def build_revision(release, info):
     fields = dict(line.split(': ', 1) for line in info.splitlines() if ': ' in line)
     revision = fields.get('Revision', '')
     if (fields.get('Firmware') != release['tag_name'].removeprefix('v') or
-            fields.get('Target') != 'ESP-01S, 1MB / 64KB filesystem, DIO, 80 MHz' or
+            fields.get('Target') != RELEASE_PROFILE or
             not re.fullmatch('[a-f0-9]{40}', revision)):
         raise ValueError('BUILD_INFO must identify the exact firmware revision and supported target')
     return revision[:12]
