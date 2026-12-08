@@ -80,6 +80,6 @@ public:
 
 void ICACHE_FLASH_ATTR setupWebUpdate() {
   if (!maintenancePassword()) return;
-  server.on("/update", HTTP_GET, []() { serveWebUI(); });
+  server.on("/update", HTTP_GET, serveWebUI);
   server.addHandler(new FirmwareUpdateHandler());
 }

@@ -124,7 +124,8 @@
     $('device-name').textContent = state.wifi.hostname;
     $('firmware-version').textContent = 'v' + state.system.firmware_version;
     if (page === 'update') {
-      const {flash_bytes, fs_bytes} = state.system;
+      const {flash_bytes, fs_bytes, flash_mode, cpu_mhz} = state.system;
+      $('mode-cpu').textContent = cpu_mhz ? `${['QIO', 'QOUT', 'DIO', 'DOUT'][flash_mode] || '—'} / ${cpu_mhz} MHz` : '—';
       $('flash-layout').textContent = flash_bytes > 0 && fs_bytes >= 0
         ? `${flash_bytes / 1048576} MiB / ${fs_bytes / 1024} KiB FS` : '—';
     }
