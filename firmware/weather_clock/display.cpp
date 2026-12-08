@@ -7,6 +7,11 @@
 #include "weather_icons.h"
 #include "status_icons.h"
 #include "display_text.h"
+#ifdef CLOCK_U8G2_FONTS
+#include <U8g2_for_Adafruit_GFX.h>
+
+static U8G2_FOR_ADAFRUIT_GFX clockFont;
+#endif
 
 static bool displayDirty = true;
 static bool displaySleeping = false;
@@ -81,10 +86,28 @@ void ICACHE_FLASH_ATTR applyDisplaySettings() {
   display.setRotation(config.display_orientation);
   display.setTextWrap(false);
   display.cp437(true);
+#ifdef CLOCK_U8G2_FONTS
+  clockFont.begin(display);
+  clockFont.setFont(u8g2_font_logisoso20_tn);
+#endif
   appliedBrightness = -1;
   applyBrightness(config.brightness);
   invalidateDisplay();
 }
+
+#ifdef CLOCK_U8G2_FONTS
+// Keep the separator in the layout while its pixels blink off.
+static void ICACHE_FLASH_ATTR drawClockDigits(const char* timeText, int top, int height) {
+  const int width = clockFont.getUTF8Width(timeText);
+  int x = (display.width() - width) / 2;
+  const int baseline = top + (height + clockFont.getFontAscent() + clockFont.getFontDescent()) / 2;
+  for (const char* digit = timeText; *digit; ++digit) {
+    clockFont.setForegroundColor(*digit == ':' && !colonBlink ? 0 : SSD1306_WHITE);
+    x += clockFont.drawGlyph(x, baseline, *digit);
+  }
+}
+
+#endif
 
 // All text uses explicit rectangles: GFX's implicit wrap must never move a
 // heading into another screen region. Portrait has a 32px footer for long names.
@@ -100,10 +123,18 @@ void ICACHE_FLASH_ATTR updateDisplay() {
     const bool pm = hours >= 12;
     if (!config.hour_format_24) hours = hours % 12 ? hours % 12 : 12;
     char value[32];
+#ifdef CLOCK_U8G2_FONTS
+    snprintf(value, sizeof(value), "%02d:%02d", hours, int((local / 60) % 60));
+#else
     snprintf(value, sizeof(value), "%02d%c%02d", hours, colonBlink ? ':' : ' ', int((local / 60) % 60));
+#endif
     if (featureSettings.clock_weather && weather.valid) {
       const bool portrait = display.width() < 100;
+#ifdef CLOCK_U8G2_FONTS
+      drawClockDigits(value, portrait ? 20 : 14, 24);
+#else
       displayText(value, portrait ? 20 : 14, 24, portrait ? 2 : 3);
+#endif
       char temperature[20];
       snprintf(temperature, sizeof(temperature), "%s%.0f%s", weather.stale ? "*" : "", displayTemperature(weather.temperature), temperatureUnit());
       displayText(temperature, portrait ? 76 : 48, portrait ? 24 : 16, 2);
@@ -116,7 +147,11 @@ void ICACHE_FLASH_ATTR updateDisplay() {
       if (!inTransition) display.display();
       return;
     }
+#ifdef CLOCK_U8G2_FONTS
+    drawClockDigits(value, 0, footerTop());
+#else
     displayText(value, 0, footerTop(), 3);
+#endif
     if (!config.hour_format_24) displayText(pm ? "PM" : "AM", footerTop() - 9, 8);
     time_t t = local;
     struct tm* date = gmtime(&t);

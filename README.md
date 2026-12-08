@@ -1,5 +1,8 @@
 # Reverse Engineering a €5 AliExpress Weather Clock: A Security Story
 
+**Experimental U8g2 clock face.** This branch renders the time digits in Logisoso 20 using U8g2 for Adafruit GFX. The default PlatformIO environment uses the 1 MiB no-filesystem layout. [Build instructions and hardware-tested binary](experimental/u8g2/)
+
+
 <p align="center">
   <a href="https://github.com/petrochen/esp8266-weather-clock-opensource/releases">
     <img src="https://img.shields.io/github/v/release/petrochen/esp8266-weather-clock-opensource?style=flat-square&label=Release&color=green" alt="Release">

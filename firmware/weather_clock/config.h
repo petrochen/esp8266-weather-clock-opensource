@@ -10,7 +10,11 @@
 #include "runtime_logic.h"
 
 // Firmware version
+#ifndef CLOCK_U8G2_FONTS
 #define FIRMWARE_VERSION "1.11.1"
+#else
+#define FIRMWARE_VERSION "1.11.1-u8g2.1"
+#endif
 
 // OLED I2C Configuration
 #define I2C_SDA 0  // GPIO0 (I2C Data) - SWAPPED!

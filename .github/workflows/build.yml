@@ -85,3 +85,7 @@ jobs:
         run: python3 -m platformio run -e esp01s
       - name: Check flash and instruction memory budgets
         run: python3 tests/check_build_size.py .pio/build/esp01s --binary firmware.bin --elf firmware.elf --size-tool "$HOME/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-size"
+      - name: Build the experimental no-FS clock face and verify the downloadable image
+        run: |
+          python3 -m platformio run -e esp01s_u8g2
+          (cd experimental/u8g2 && sha256sum -c SHA256SUMS)
