@@ -123,6 +123,11 @@
     const weather = state.weather;
     $('device-name').textContent = state.wifi.hostname;
     $('firmware-version').textContent = 'v' + state.system.firmware_version;
+    if (page === 'update') {
+      const {flash_bytes, fs_bytes} = state.system;
+      $('flash-layout').textContent = flash_bytes > 0 && fs_bytes >= 0
+        ? `${flash_bytes / 1048576} MiB / ${fs_bytes / 1024} KiB FS` : '—';
+    }
     if (page === 'update' && !releaseChecked) {
       releaseChecked = true;
       $('release-channel').value = state.system.firmware_version.includes('-beta.') ? 'all' : 'stable';
