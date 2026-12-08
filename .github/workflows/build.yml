@@ -55,7 +55,15 @@ jobs:
       - name: Package verified firmware
         env:
           BUILD_REVISION: ${{ github.sha }}
-        run: python3 tools/package_firmware.py build/weather_clock.ino.bin --revision "$BUILD_REVISION"
+        run: python3 tools/package_firmware.py build/weather_clock.ino.bin --release --revision "$BUILD_REVISION"
+      - name: Verify the packaged release target, version and checksum
+        env:
+          BUILD_REVISION: ${{ github.sha }}
+        run: |
+          version=$(awk '$2 == "FIRMWARE_VERSION" {gsub(/"/, "", $3); print $3}' firmware/weather_clock/config.h)
+          python3 tests/check_firmware_package.py build/artifacts build/weather_clock.ino.bin --version "$version" --revision "$BUILD_REVISION" --target 'ESP-01S, 1MB / 64KB filesystem, DIO, 80 MHz'
+      - name: Reject damaged firmware and unsupported release flash frequency
+        run: python3 tests/test_package_validation.py build/weather_clock.ino.bin "$HOME/.arduino15/packages/esp8266/hardware/esp8266/3.1.2/tools/elf2bin.py"
       - name: Upload firmware and checksum
         uses: actions/upload-artifact@v4
         with:

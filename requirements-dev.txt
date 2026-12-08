@@ -2,3 +2,4 @@
 ruff==0.16.10
 clang-format==23.1.2
 playwright==1.58.0
+pyelftools==0.32
