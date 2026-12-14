@@ -71,6 +71,18 @@ Replace `COM3` with the adapter's port. Enter programming mode as described in
 `.pio/build/esp01s/firmware.bin`; web assets are already embedded, so no
 filesystem upload is needed. The OLED uses GPIO0 for SDA and GPIO2 for SCL.
 
+For a NodeMCU board with an integrated 0.98-inch OLED, use the
+`nodemcu-oled` environment instead:
+
+```sh
+pio run -e nodemcu-oled
+pio run -e nodemcu-oled -t upload --upload-port COM3
+```
+
+This target uses the NodeMCU's standard I2C pins, GPIO4 (D2) for SDA and GPIO5
+(D1) for SCL, and the 4 MB flash layout. Its firmware is written to
+`.pio/build/nodemcu-oled/firmware.bin`.
+
 PlatformIO's flash percentage alone does not ensure room for OTA. Check the
 project's OTA, RAM and instruction-memory budgets after building:
 

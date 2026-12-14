@@ -2,12 +2,16 @@
  * TJ-56-654 Weather Clock - Custom NTP Firmware with OTA
  *
  * Hardware:
- * - ESP-01S (ESP8266)
+ * - ESP-01S (ESP8266) or NodeMCU (ESP8266)
  * - GM009605v4.3 OLED 128x64 display (SSD1306 I2C)
  *
  * Connections:
- * - GPIO0 -> OLED SDA (I2C Data) - SWAPPED!
- * - GPIO2 -> OLED SCL (I2C Clock) - SWAPPED!
+ * - ESP-01S
+ *   - GPIO0 -> OLED SDA (I2C Data) - SWAPPED!
+ *   - GPIO2 -> OLED SCL (I2C Clock) - SWAPPED!
+ * - NodeMCU
+ *   - D6 -> OLED SDA (I2C Data)
+ *   - D5 -> OLED SCL (I2C Clock)
  *
  * Features:
  * - Async NTP time sync
@@ -250,7 +254,11 @@ void setup() {
   // micros() varies on each boot due to power-on timing jitter
   randomSeed(ESP.getChipId() ^ micros());
 
+#ifdef NODEMCU_OLED
+  Serial.println("\n\nNodeMCU with OTA v" FIRMWARE_VERSION);
+#else
   Serial.println("\n\nTJ-56-654 NTP Clock with OTA v" FIRMWARE_VERSION);
+#endif
   Serial.println("==========================================");
   Serial.println("Display: GM009605v4.3 OLED 128x64 (SSD1306 I2C)");
 

@@ -13,8 +13,15 @@
 #define FIRMWARE_VERSION "1.11.2-beta.1"
 
 // OLED I2C Configuration
+#ifdef NODEMCU_OLED
+#define I2C_SDA 14  // GPIO14 (D5) - NodeMCU integrated OLED
+#define I2C_SCL 12  // GPIO12 (D6) - NodeMCU integrated OLED
+#define DISPLAY_ROTATION 2  // 180 degrees
+#else
 #define I2C_SDA 0  // GPIO0 (I2C Data) - SWAPPED!
 #define I2C_SCL 2  // GPIO2 (I2C Clock) - SWAPPED!
+#define DISPLAY_ROTATION config.display_orientation
+#endif
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1  // No reset pin
