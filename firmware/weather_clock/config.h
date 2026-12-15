@@ -16,11 +16,11 @@
 #ifdef NODEMCU_OLED
 #define I2C_SDA 14  // GPIO14 (D5) - NodeMCU integrated OLED
 #define I2C_SCL 12  // GPIO12 (D6) - NodeMCU integrated OLED
-#define DISPLAY_ROTATION 0  // 0 degrees
+#define DISPLAY_ROTATION 0  // 0°
 #else
 #define I2C_SDA 0  // GPIO0 (I2C Data) - SWAPPED!
 #define I2C_SCL 2  // GPIO2 (I2C Clock) - SWAPPED!
-#define DISPLAY_ROTATION config.display_orientation
+#define DISPLAY_ROTATION 2 // 180°
 #endif
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
