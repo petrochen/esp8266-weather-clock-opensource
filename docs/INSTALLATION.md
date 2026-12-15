@@ -84,8 +84,8 @@ pio run -e nodemcu-oled
 pio run -e nodemcu-oled -t upload --upload-port COM3
 ```
 
-This target uses the NodeMCU's standard I2C pins, GPIO4 (D2) for SDA and GPIO5
-(D1) for SCL, and the 4 MB flash layout. Its firmware is written to
+This target uses GPIO14 (D5) for SDA and GPIO12 (D6) for SCL, and the
+1 MB / 64 KB filesystem layout. Its firmware is written to
 `.pio/build/nodemcu-oled/firmware.bin`.
 
 PlatformIO's flash percentage alone does not ensure room for OTA. Check the
