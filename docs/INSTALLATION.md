@@ -58,6 +58,11 @@ layout, DIO flash mode, 80 MHz CPU and the compact WiFiManager portal.
 The PlatformIO build disables inlining of small functions to fit the OTA budget;
 it is not identical to the Arduino CLI release build.
 
+PlatformIO may warn that it cannot install `me-no-dev/ESP Async WebServer`.
+This is an unused dependency of `ESPAsync_WiFiManager`, which is pulled in by
+`AsyncHTTPRequest_Generic`. The firmware uses `tzapu/WiFiManager` instead, so
+this warning can be ignored if the build succeeds.
+
 From the repository root with PlatformIO Core:
 
 ```sh
