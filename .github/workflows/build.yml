@@ -89,7 +89,11 @@ jobs:
           python-version: '3.12'
       - name: Install pinned PlatformIO
         run: python3 -m pip install platformio==6.2.0
-      - name: Compile ESP-01S 1 MB with PlatformIO
+      - name: ESP-01S - Compile with PlatformIO
         run: python3 -m platformio run -e esp01s
-      - name: Check flash and instruction memory budgets
+      - name: ESP-01S - Check flash and instruction memory budgets
         run: python3 tests/check_build_size.py .pio/build/esp01s --binary firmware.bin --elf firmware.elf --size-tool "$HOME/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-size"
+      - name: NodeMCU-OLED - Compile with PlatformIO
+        run: python3 -m platformio run -e nodemcu-oled
+      - name: ESP-01S - Check flash and instruction memory budgets
+        run: python3 tests/check_build_size.py .pio/build/nodemcu-oled --binary firmware.bin --elf firmware.elf --size-tool "$HOME/.platformio/packages/toolchain-xtensa/bin/xtensa-lx106-elf-size"

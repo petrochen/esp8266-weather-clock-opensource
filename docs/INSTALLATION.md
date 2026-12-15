@@ -58,6 +58,11 @@ layout, DIO flash mode, 80 MHz CPU and the compact WiFiManager portal.
 The PlatformIO build disables inlining of small functions to fit the OTA budget;
 it is not identical to the Arduino CLI release build.
 
+PlatformIO may warn that it cannot install `me-no-dev/ESP Async WebServer`.
+This is an unused dependency of `ESPAsync_WiFiManager`, which is pulled in by
+`AsyncHTTPRequest_Generic`. The firmware uses `tzapu/WiFiManager` instead, so
+this warning can be ignored if the build succeeds.
+
 From the repository root with PlatformIO Core:
 
 ```sh
@@ -70,6 +75,18 @@ Replace `COM3` with the adapter's port. Enter programming mode as described in
 [Hardware Connection](#hardware-connection) before uploading. The firmware is
 `.pio/build/esp01s/firmware.bin`; web assets are already embedded, so no
 filesystem upload is needed. The OLED uses GPIO0 for SDA and GPIO2 for SCL.
+
+For a NodeMCU board with an integrated 0.98-inch OLED, use the
+`nodemcu-oled` environment instead:
+
+```sh
+pio run -e nodemcu-oled
+pio run -e nodemcu-oled -t upload --upload-port COM3
+```
+
+This target uses GPIO14 (D5) for SDA and GPIO12 (D6) for SCL, and the
+1 MB / 64 KB filesystem layout. Its firmware is written to
+`.pio/build/nodemcu-oled/firmware.bin`.
 
 PlatformIO's flash percentage alone does not ensure room for OTA. Check the
 project's OTA, RAM and instruction-memory budgets after building:
